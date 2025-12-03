@@ -1,0 +1,59 @@
+version: '3.8'
+
+services:
+  fingerprint-api:
+    image: jondevsouza31/whats-fingerprint-api:latest
+    
+    volumes:
+      - fingerprint_data:/app/data
+    
+    environment:
+      - PORT=3000
+      - TZ=America/Sao_Paulo
+    
+    deploy:
+      mode: replicated
+      replicas: 1
+      restart_policy:
+        condition: on-failure
+        delay: 5s
+        max_attempts: 3
+        window: 120s
+      update_config:
+        parallelism: 1
+        delay: 10s
+        failure_action: rollback
+        order: start-first
+      resources:
+        limits:
+          cpus: '0.5'
+          memory: 512M
+        reservations:
+          cpus: '0.25'
+          memory: 256M
+      labels:
+        # Traefik labels
+        - "traefik.enable=true"
+        - "traefik.http.routers.fingerprint-api.rule=Host(`fingerprint.seudominio.com`)"
+        - "traefik.http.routers.fingerprint-api.entrypoints=websecure"
+        - "traefik.http.routers.fingerprint-api.tls.certresolver=letsencrypt"
+        - "traefik.http.services.fingerprint-api.loadbalancer.server.port=3000"
+        - "traefik.docker.network=traefik_public"
+    
+    networks:
+      - traefik_public
+    
+    healthcheck:
+      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://localhost:3000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+
+volumes:
+  fingerprint_data:
+    driver: local
+
+networks:
+  traefik_public:
+    external: true
