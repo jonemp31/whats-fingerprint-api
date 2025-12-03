@@ -1,47 +1,82 @@
-# Whats Fingerprint API
+# 🔐 Whats Fingerprint API
 
 API para geração de fingerprints realistas de dispositivos para uso com WhatsApp Multi-Device.
 
 ## 🎯 Objetivo
 
-Fornecer fingerprints de dispositivos reais (Android, iOS, Windows) para criar instâncias do WhatsApp com características únicas, reduzindo o risco de detecção e banimento.
+Fornecer fingerprints de dispositivos reais (Android, iOS, Windows) com **sistema de pool gerenciado**, cooldown de 90 dias e **dashboard em tempo real** para monitoramento.
 
-## 🚀 Características
+## ✨ Características
 
-- **Pool de Dispositivos Reais**: Baseado em fingerprints capturadas de dispositivos reais
-- **3 Plataformas**: Android, iOS e Windows
-- **Randomização Inteligente**: Gera variações realistas mantendo coerência
-- **API REST Simples**: Integração fácil com N8N ou qualquer ferramenta
-- **Validação**: Verifica combinações impossíveis de hardware/software
+- **Pool SQLite Gerenciado**: Sistema inteligente com cooldown de 90 dias
+- **Distribuição Automática**: 40% Android, 10% iOS, 35% Notebook, 15% Desktop
+- **Dashboard Interativo**: Interface web com estatísticas em tempo real
+- **3 Plataformas**: Android, iOS e Windows (Notebook/Desktop)
+- **Limpeza Automática**: Remove fingerprints não usadas há 180+ dias
+- **API REST Completa**: Integração fácil com N8N, WhatsApp libs ou qualquer ferramenta
+- **Docker Ready**: Imagem otimizada para deploy em produção
+
+## 🐳 Deploy Rápido
+
+### Docker (Local):
+```bash
+docker run -d \
+  --name fingerprint-api \
+  -p 3000:3000 \
+  -v $(pwd)/data:/app/data \
+  jondevsouza31/whats-fingerprint-api:latest
+```
+
+### Portainer (Swarm):
+1. Acesse Portainer → `Stacks` → `Add stack`
+2. Cole o conteúdo de [`docker-stack.yml`](docker-stack.yml)
+3. Clique em `Deploy the stack`
+4. Acesse: `http://SEU_IP:3000`
+
+**📖 Guia completo**: [DEPLOY.md](DEPLOY.md)
+
+## 📊 Dashboard
+
+Acesse `http://localhost:3000` para visualizar:
+- Total de fingerprints no pool (máx: 10.000)
+- Slots disponíveis
+- Fingerprints criadas hoje
+- Fingerprints nunca usadas
+- Últimas 10 fingerprints com detalhes completos
+- Auto-refresh a cada 10 segundos
+- Botão para gerar teste
 
 ## 📋 Endpoints
+
+### Dashboard
+```bash
+GET /                              # Interface web
+```
 
 ### Health Check
 ```bash
 GET /health
 ```
 
-### Obter Fingerprint Aleatória
+### Pool Gerenciado (Recomendado) 🎯
+```bash
+GET /api/v1/fingerprint/auto       # Pega do pool ou cria nova
+                                   # Distribuição: 40% Android, 10% iOS, 
+                                   # 35% Notebook, 15% Desktop
+```
+
+### Consultas do Pool
+```bash
+GET /api/v1/fingerprint/recent?limit=10     # Últimas N criadas
+GET /api/v1/fingerprint/pool/stats          # Estatísticas detalhadas
+GET /api/v1/fingerprint/stats               # Stats básicas
+```
+
+### Geração Manual (Sem Pool)
 ```bash
 GET /api/v1/fingerprint/random?platform=android
-GET /api/v1/fingerprint/random?platform=ios
-GET /api/v1/fingerprint/random?platform=windows
-GET /api/v1/fingerprint/random  # Plataforma aleatória
-```
-
-### Gerar Fingerprint Customizada
-```bash
 GET /api/v1/fingerprint/generate?platform=android
-```
-
-### Obter Fingerprint Realista (Recomendado)
-```bash
 GET /api/v1/fingerprint/realistic?platform=android
-```
-
-### Estatísticas do Pool
-```bash
-GET /api/v1/fingerprint/stats
 ```
 
 ### Validar Fingerprint
@@ -62,7 +97,11 @@ Content-Type: application/json
 - Go 1.21+
 
 ### Rodando Localmente
+## 🛠️ Desenvolvimento Local
+
+### Go (Local)
 ```bash
+git clone https://github.com/jonemp31/whats-fingerprint-api.git
 cd whats-fingerprint-api
 go mod download
 go run main.go
@@ -70,17 +109,31 @@ go run main.go
 
 A API estará disponível em `http://localhost:3000`
 
-### Docker
+### Docker (Local)
 ```bash
-docker build -t whats-fingerprint-api .
-docker run -p 3000:3000 whats-fingerprint-api
+docker pull jondevsouza31/whats-fingerprint-api:latest
+docker run -d -p 3000:3000 -v $(pwd)/data:/app/data jondevsouza31/whats-fingerprint-api:latest
 ```
 
 ## 📖 Exemplo de Uso com N8N
 
-1. **HTTP Request Node**: GET `http://localhost:3000/api/v1/fingerprint/realistic?platform=android`
-2. **Captura JSON** da fingerprint gerada
-3. **HTTP Request Node**: POST para WhatsMiau API `/v1/instance/create` incluindo a fingerprint
+### 1. Obter Fingerprint do Pool
+```
+HTTP Request Node
+GET http://localhost:3000/api/v1/fingerprint/auto
+```
+
+### 2. Criar Instância WhatsApp
+```
+HTTP Request Node
+POST http://seu-whatsmiau:8080/v1/instance/create
+Body:
+{
+  "instanceName": "instance-{{ $json.fingerprint.device_id }}",
+  "webhook": "https://seu-webhook.com",
+  "deviceFingerprint": {{ $json.fingerprint }}
+}
+```
 
 ## 🎯 Integração com WhatsMiau
 
@@ -90,37 +143,31 @@ POST http://localhost:8080/v1/instance/create
   "instanceName": "instance-001",
   "webhook": "https://seu-webhook.com",
   "deviceFingerprint": {
-    // JSON retornado pela Fingerprint API
+    // JSON retornado pela Fingerprint API (/auto endpoint)
   }
 }
 ```
 
-## 📊 Estrutura do Pool
+## 📊 Sistema de Pool
 
-Pool massivo com **2,170 fingerprints únicas**:
-- **2,156 Android** (11+ fabricantes, 2,000+ modelos únicos)
-  - **Samsung**: Galaxy S24, S23, S22, S21, S10, Note 20
-  - **Xiaomi**: Redmi Note 9/8/7, Mi 11, Mi 10, Poco F3
-  - **Google**: Pixel 9 Pro, Pixel 9, Pixel 8
-  - **Motorola**: Moto G, Moto Z4, Moto Edge
-  - **OnePlus**: 9, 8, 7T
-  - **Huawei**: P30, P20, Mate 20
-  - **Oppo, Vivo, LG, Nokia** e outros
-  
-- **7 iOS** (iPhone 11 até iPhone 16 Pro Max)
-  - Versões iOS 11.0 até 18.3.2
-  
-- **7 Windows** (Desktop PCs)
-  - Chrome 70.x até 143.x
+### Funcionamento:
+1. **Prioridade 1**: Retorna fingerprint nunca usada (usage_count = 0)
+2. **Prioridade 2**: Retorna fingerprint com cooldown expirado (90+ dias)
+3. **Prioridade 3**: Cria nova fingerprint (se pool < 10.000)
+4. **Limite**: Máximo de 10.000 fingerprints no pool
+
+### Distribuição Automática:
+- 🤖 **40% Android** (11+ fabricantes, 2.000+ modelos)
+- 🍎 **10% iOS** (iPhone 11 até iPhone 16 Pro Max)
+- 💻 **35% Windows Notebook**
+- 🖥️ **15% Windows Desktop**
+
+### Limpeza Automática:
+- Executa diariamente
+- Remove fingerprints não usadas há **180+ dias**
+- Apenas se pool > 10.000 (mantém sempre 10k)
 
 ### 🎯 Origem dos Dados:
-- **3 dispositivos base** capturados com IPFighter (100% reais)
-- **2,147 Android** User-Agents reais de dispositivos genuínos
-- **153 iOS** User-Agents de iPhones reais
-- **519 Windows** User-Agents de PCs reais
-- **Versões de navegadores**: 8 Chrome Android + 6 Chrome Windows + 6 Safari iOS
-
-### 📈 Cobertura:
 - **Android**: 4.4 até 15 (última versão)
 - **Chrome**: 52.x até 143.x
 - **iOS**: 11.0 até 18.3.2
