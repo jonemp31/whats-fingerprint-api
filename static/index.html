@@ -1,0 +1,726 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Whats Fingerprint API - Dashboard</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #1a1a1a 0%, #2d2d2d 100%);
+            color: #e0e0e0;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        /* Header */
+        .header {
+            background: linear-gradient(135deg, #2a2a2a 0%, #1f1f1f 100%);
+            border-radius: 12px;
+            padding: 24px;
+            margin-bottom: 24px;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+            border: 1px solid rgba(0, 217, 255, 0.1);
+        }
+
+        .header-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 16px;
+        }
+
+        .header-title {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .header-title h1 {
+            font-size: 28px;
+            background: linear-gradient(135deg, #00D9FF 0%, #10B981 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .version {
+            background: rgba(0, 217, 255, 0.1);
+            color: #00D9FF;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .status-badge {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        .status-online {
+            background: rgba(16, 185, 129, 0.1);
+            color: #10B981;
+            border: 1px solid rgba(16, 185, 129, 0.3);
+        }
+
+        .status-offline {
+            background: rgba(239, 68, 68, 0.1);
+            color: #EF4444;
+            border: 1px solid rgba(239, 68, 68, 0.3);
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            animation: pulse 2s infinite;
+        }
+
+        .status-online .status-dot {
+            background: #10B981;
+        }
+
+        .status-offline .status-dot {
+            background: #EF4444;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        .live-badge {
+            background: rgba(239, 68, 68, 0.1);
+            color: #EF4444;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            animation: blink 1.5s infinite;
+            border: 1px solid rgba(239, 68, 68, 0.3);
+        }
+
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.4; }
+        }
+
+        /* Stats Grid */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        .stat-card {
+            background: #2a2a2a;
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 8px 24px rgba(0, 217, 255, 0.2);
+        }
+
+        .stat-icon {
+            font-size: 24px;
+            margin-bottom: 8px;
+        }
+
+        .stat-label {
+            font-size: 12px;
+            color: #888;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 8px;
+        }
+
+        .stat-value {
+            font-size: 28px;
+            font-weight: 700;
+            background: linear-gradient(135deg, #00D9FF 0%, #10B981 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .stat-subtext {
+            font-size: 11px;
+            color: #666;
+            margin-top: 4px;
+        }
+
+        /* Action Buttons */
+        .action-bar {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 24px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border-radius: 8px;
+            border: none;
+            font-weight: 600;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #00D9FF 0%, #10B981 100%);
+            color: #1a1a1a;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 16px rgba(0, 217, 255, 0.3);
+        }
+
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.05);
+            color: #e0e0e0;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .btn-secondary:hover {
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        /* Recent Fingerprints Section */
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+        }
+
+        .section-title {
+            font-size: 20px;
+            font-weight: 600;
+            color: #fff;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .fingerprint-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        /* Fingerprint Card */
+        .fp-card {
+            background: #2a2a2a;
+            border-radius: 12px;
+            padding: 16px;
+            border-left: 4px solid;
+            transition: all 0.3s;
+            animation: fadeIn 0.5s;
+            position: relative;
+            overflow: hidden;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateX(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .fp-card:hover {
+            transform: translateX(4px);
+            box-shadow: 0 4px 12px rgba(0, 217, 255, 0.2);
+        }
+
+        .fp-card.android { border-left-color: #10B981; }
+        .fp-card.ios { border-left-color: #3B82F6; }
+        .fp-card.windows-notebook { border-left-color: #8B5CF6; }
+        .fp-card.windows-desktop { border-left-color: #F97316; }
+
+        .fp-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 12px;
+        }
+
+        .fp-id {
+            font-size: 12px;
+            color: #666;
+            font-weight: 600;
+        }
+
+        .fp-platform-badge {
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .fp-platform-badge.android { background: rgba(16, 185, 129, 0.15); color: #10B981; }
+        .fp-platform-badge.ios { background: rgba(59, 130, 246, 0.15); color: #3B82F6; }
+        .fp-platform-badge.windows { background: rgba(139, 92, 246, 0.15); color: #8B5CF6; }
+
+        .fp-device {
+            font-size: 16px;
+            font-weight: 600;
+            color: #fff;
+            margin-bottom: 8px;
+        }
+
+        .fp-meta {
+            display: flex;
+            gap: 16px;
+            flex-wrap: wrap;
+            font-size: 12px;
+            color: #888;
+            margin-bottom: 12px;
+        }
+
+        .fp-meta-item {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .fp-ua {
+            font-family: 'Courier New', monospace;
+            font-size: 11px;
+            color: #666;
+            background: rgba(0, 0, 0, 0.3);
+            padding: 8px;
+            border-radius: 6px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            margin-bottom: 8px;
+        }
+
+        .fp-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .fp-badges {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+
+        .fp-badge {
+            padding: 3px 8px;
+            border-radius: 10px;
+            font-size: 10px;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .fp-badge.new {
+            background: rgba(16, 185, 129, 0.15);
+            color: #10B981;
+        }
+
+        .fp-badge.reused {
+            background: rgba(251, 191, 36, 0.15);
+            color: #FBBF24;
+        }
+
+        .fp-badge.notebook {
+            background: rgba(139, 92, 246, 0.15);
+            color: #8B5CF6;
+        }
+
+        .fp-badge.desktop {
+            background: rgba(249, 115, 22, 0.15);
+            color: #F97316;
+        }
+
+        .fp-link {
+            color: #00D9FF;
+            text-decoration: none;
+            font-size: 11px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            transition: color 0.2s;
+        }
+
+        .fp-link:hover {
+            color: #10B981;
+        }
+
+        /* Loading & Empty States */
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: #666;
+        }
+
+        .spinner {
+            border: 3px solid rgba(0, 217, 255, 0.1);
+            border-top: 3px solid #00D9FF;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 16px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .header-top {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .fp-meta {
+                flex-direction: column;
+                gap: 8px;
+            }
+
+            .fp-footer {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <div class="header-top">
+                <div class="header-title">
+                    <h1>🔐 Whats Fingerprint API</h1>
+                    <span class="version">v2.0</span>
+                </div>
+                <div style="display: flex; gap: 12px; align-items: center;">
+                    <span class="live-badge" id="liveBadge" style="display: none;">● LIVE</span>
+                    <div class="status-badge status-online" id="statusBadge">
+                        <span class="status-dot"></span>
+                        <span id="statusText">Online</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Stats Grid -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-icon">📊</div>
+                <div class="stat-label">Total no Pool</div>
+                <div class="stat-value" id="totalPool">0/10k</div>
+                <div class="stat-subtext">Fingerprints únicas</div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-icon">🎯</div>
+                <div class="stat-label">Disponíveis</div>
+                <div class="stat-value" id="availableSlots">10000</div>
+                <div class="stat-subtext">Slots livres</div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-icon">✨</div>
+                <div class="stat-label">Criadas Hoje</div>
+                <div class="stat-value" id="createdToday">0</div>
+                <div class="stat-subtext">Últimas 24 horas</div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-icon">♻️</div>
+                <div class="stat-label">Nunca Usadas</div>
+                <div class="stat-value" id="neverUsed">0</div>
+                <div class="stat-subtext">Disponíveis para uso</div>
+            </div>
+        </div>
+
+        <!-- Action Bar -->
+        <div class="action-bar">
+            <button class="btn btn-primary" onclick="generateTestFingerprint()">
+                🧪 Gerar Fingerprint de Teste
+            </button>
+            <button class="btn btn-secondary" onclick="window.open('/api/v1/fingerprint/pool/stats', '_blank')">
+                📈 Ver Stats Completas (JSON)
+            </button>
+        </div>
+
+        <!-- Recent Fingerprints -->
+        <div class="section-header">
+            <h2 class="section-title">
+                📱 Últimas 10 Fingerprints Criadas
+            </h2>
+            <span style="font-size: 12px; color: #666;">
+                🔄 Atualiza a cada 10s
+            </span>
+        </div>
+
+        <div class="fingerprint-list" id="fingerprintList">
+            <div class="loading">
+                <div class="spinner"></div>
+                <p>Carregando fingerprints...</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let lastUpdateTime = 0;
+
+        // Fetch stats
+        async function fetchStats() {
+            try {
+                const response = await fetch('/api/v1/fingerprint/pool/stats');
+                const data = await response.json();
+                
+                if (data.success) {
+                    const stats = data.stats;
+                    
+                    // Update stats
+                    document.getElementById('totalPool').textContent = 
+                        `${stats.total}/${data.config.max_pool_size}`;
+                    document.getElementById('availableSlots').textContent = 
+                        stats.available_slots.toLocaleString();
+                    document.getElementById('neverUsed').textContent = 
+                        stats.never_used.toLocaleString();
+                    
+                    // Calculate created today
+                    const createdToday = await fetchCreatedToday();
+                    document.getElementById('createdToday').textContent = createdToday;
+                    
+                    // Update status
+                    document.getElementById('statusBadge').className = 'status-badge status-online';
+                    document.getElementById('statusText').textContent = 'Online';
+                }
+            } catch (error) {
+                console.error('Error fetching stats:', error);
+                document.getElementById('statusBadge').className = 'status-badge status-offline';
+                document.getElementById('statusText').textContent = 'Offline';
+            }
+        }
+
+        // Fetch created today count
+        async function fetchCreatedToday() {
+            try {
+                const response = await fetch('/api/v1/fingerprint/recent?limit=100');
+                const data = await response.json();
+                
+                if (data.success) {
+                    const today = new Date();
+                    today.setHours(0, 0, 0, 0);
+                    
+                    return data.fingerprints.filter(fp => {
+                        const created = new Date(fp.created_at);
+                        return created >= today;
+                    }).length;
+                }
+            } catch (error) {
+                return 0;
+            }
+        }
+
+        // Fetch recent fingerprints
+        async function fetchRecentFingerprints() {
+            try {
+                const response = await fetch('/api/v1/fingerprint/recent?limit=10');
+                const data = await response.json();
+                
+                if (data.success && data.fingerprints) {
+                    renderFingerprints(data.fingerprints);
+                    
+                    // Show LIVE badge
+                    showLiveBadge();
+                    lastUpdateTime = Date.now();
+                }
+            } catch (error) {
+                console.error('Error fetching fingerprints:', error);
+                document.getElementById('fingerprintList').innerHTML = `
+                    <div class="loading">
+                        <p style="color: #EF4444;">❌ Erro ao carregar fingerprints</p>
+                    </div>
+                `;
+            }
+        }
+
+        // Render fingerprints
+        function renderFingerprints(fingerprints) {
+            const container = document.getElementById('fingerprintList');
+            
+            if (fingerprints.length === 0) {
+                container.innerHTML = `
+                    <div class="loading">
+                        <p>Nenhuma fingerprint criada ainda</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            container.innerHTML = fingerprints.map(fp => createFingerprintCard(fp)).join('');
+        }
+
+        // Create fingerprint card
+        function createFingerprintCard(fp) {
+            const platformClass = fp.device_type ? 
+                `windows-${fp.device_type}` : fp.platform;
+            
+            const platformBadge = fp.platform === 'windows' ? 'windows' : fp.platform;
+            const platformIcon = {
+                'android': '📱',
+                'ios': '🍎',
+                'windows': '💻'
+            }[fp.platform] || '💻';
+            
+            const deviceInfo = fp.device_manufacturer ? 
+                `${fp.device_manufacturer} ${fp.device_model}` : 
+                fp.device_model;
+            
+            const createdDate = new Date(fp.created_at);
+            const formattedDate = createdDate.toLocaleString('pt-BR', {
+                day: '2-digit',
+                month: '2-digit',
+                hour: '2-digit',
+                minute: '2-digit',
+                second: '2-digit'
+            });
+            
+            const badges = [];
+            if (fp.usage_count === 0) badges.push('<span class="fp-badge new">NOVA</span>');
+            if (fp.usage_count > 1) badges.push('<span class="fp-badge reused">REUSADA</span>');
+            if (fp.device_type === 'notebook') badges.push('<span class="fp-badge notebook">NOTEBOOK</span>');
+            if (fp.device_type === 'desktop') badges.push('<span class="fp-badge desktop">DESKTOP</span>');
+            
+            return `
+                <div class="fp-card ${platformClass}">
+                    <div class="fp-header">
+                        <span class="fp-id">#${fp.id}</span>
+                        <span class="fp-platform-badge ${platformBadge}">
+                            ${platformIcon} ${fp.platform.toUpperCase()}
+                        </span>
+                    </div>
+                    
+                    <div class="fp-device">
+                        ${deviceInfo} ${fp.os_version ? `| ${fp.platform === 'android' ? 'Android' : fp.platform === 'ios' ? 'iOS' : 'Windows'} ${fp.os_version}` : ''}
+                    </div>
+                    
+                    <div class="fp-meta">
+                        <span class="fp-meta-item">🕐 ${formattedDate}</span>
+                        <span class="fp-meta-item">📊 Usada ${fp.usage_count}x</span>
+                    </div>
+                    
+                    <div class="fp-ua" title="${fp.user_agent}">
+                        🌐 ${fp.user_agent}
+                    </div>
+                    
+                    <div class="fp-footer">
+                        <div class="fp-badges">
+                            ${badges.join('')}
+                        </div>
+                        <a href="/api/v1/fingerprint/${fp.id}" target="_blank" class="fp-link">
+                            Ver JSON completo →
+                        </a>
+                    </div>
+                </div>
+            `;
+        }
+
+        // Show LIVE badge
+        function showLiveBadge() {
+            const badge = document.getElementById('liveBadge');
+            badge.style.display = 'block';
+            setTimeout(() => {
+                badge.style.display = 'none';
+            }, 2000);
+        }
+
+        // Generate test fingerprint
+        async function generateTestFingerprint() {
+            try {
+                const btn = event.target;
+                btn.disabled = true;
+                btn.textContent = '⏳ Gerando...';
+                
+                const response = await fetch('/api/v1/fingerprint/auto');
+                const data = await response.json();
+                
+                if (data.success) {
+                    btn.textContent = '✅ Criada!';
+                    setTimeout(() => {
+                        btn.disabled = false;
+                        btn.textContent = '🧪 Gerar Fingerprint de Teste';
+                    }, 2000);
+                    
+                    // Refresh immediately
+                    await fetchRecentFingerprints();
+                    await fetchStats();
+                } else {
+                    btn.textContent = '❌ Erro';
+                    setTimeout(() => {
+                        btn.disabled = false;
+                        btn.textContent = '🧪 Gerar Fingerprint de Teste';
+                    }, 2000);
+                }
+            } catch (error) {
+                console.error('Error generating fingerprint:', error);
+            }
+        }
+
+        // Auto refresh
+        async function autoRefresh() {
+            await fetchStats();
+            await fetchRecentFingerprints();
+        }
+
+        // Initialize
+        autoRefresh();
+        setInterval(autoRefresh, 10000); // 10 seconds
+    </script>
+</body>
+</html>

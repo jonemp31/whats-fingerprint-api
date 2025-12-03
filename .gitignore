@@ -1,0 +1,45 @@
+# Binários
+main
+*.exe
+*.dll
+*.so
+*.dylib
+bin/
+fingerprint-api.exe
+
+# Banco de dados SQLite
+data/
+*.db
+*.db-journal
+
+# Testes
+*.test
+*.out
+test-api.html
+relatorio-api.html
+
+# Dependências
+vendor/
+go.sum
+
+# IDEs
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+
+# Env
+.env
+.env.local
+
+# Temporários
+*.tmp
+qr-atual.txt
